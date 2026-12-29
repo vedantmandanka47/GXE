@@ -1,0 +1,14 @@
+node_modules/
+.env
+.env.*
+dist/
+build/
+Prompt.md
+.DS_Store
+Thumbs.db
+.vs
+.neon
+
+# Local database backups (pg_dump custom-format archives)
+*.dump
+*.sql.gz

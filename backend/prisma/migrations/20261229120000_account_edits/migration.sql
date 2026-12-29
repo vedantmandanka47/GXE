@@ -1,0 +1,4 @@
+ALTER TABLE app_users
+  ADD COLUMN name TEXT,
+  ADD COLUMN "editVersion" INTEGER NOT NULL DEFAULT 0,
+  ADD COLUMN "pendingEditId" TEXT;

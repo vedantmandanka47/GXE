@@ -1,0 +1,93 @@
+.admin-workspace .admin-list {
+  font: 400 0.875rem/1.6 var(--font-sans);
+  color: var(--color-text-secondary);
+}
+.admin-workspace :is(.admin-link, .admin-danger, .admin-primary) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.admin-workspace .admin-link { color: var(--color-accent-secondary); }
+.admin-workspace .admin-danger { color: var(--color-error); }
+.admin-workspace :is(.admin-link, .admin-danger):hover { text-decoration: underline; }
+.admin-workspace .admin-primary { padding: 0 1.25rem; border-radius: 0.75rem; color: white; }
+.admin-workspace button:disabled { opacity: .6; cursor: default; }
+.admin-workspace .admin-modal > div {
+  max-height: 92dvh;
+  overflow-y: auto;
+  background: var(--color-surface-1);
+  border-color: rgb(255 255 255 / 15%);
+  box-shadow: none;
+  font-family: var(--font-sans);
+}
+.admin-workspace .admin-modal :is(.uppercase, .font-mono, .text-xs:not(label), [class*="text-[1"]) {
+  text-transform: none;
+  font-family: var(--font-sans);
+  font-size: .875rem;
+  letter-spacing: normal;
+}
+.admin-workspace .admin-modal :is(button, input, select, textarea) { min-height: 44px; min-width: 44px; }
+.admin-workspace .admin-modal :is(input, textarea):not(.peer) { font-size: 1rem; border-color: var(--color-neutral-500); }
+.admin-workspace .admin-modal .text-neutral-500 { color: var(--color-neutral-400); }
+.admin-workspace .admin-modal .text-accent-primary { color: var(--color-accent-secondary); }
+.admin-workspace .admin-modal button[aria-label] { display: grid; place-items: center; }
+.admin-workspace .admin-modal h3 { font-size: 1.125rem; }
+.admin-workspace .admin-modal :is(h3 svg, .lucide-sparkles, div:has(> .lucide-user-plus):not(:has(> :nth-child(2)))) { display:none; }
+
+.admin-modal {
+  margin: auto;
+  width: min(calc(100% - 2rem), 32rem);
+  max-height: 94dvh;
+  background: transparent;
+  color: white;
+  border-radius: 1rem;
+}
+.admin-modal::backdrop { background: rgb(0 0 0 / 80%); }
+.admin-modal > div { margin-inline: auto; }
+.admin-modal .bg-red-500 { background-color: var(--color-red-700); }
+.admin-modal .bg-blue-500 { background-color: var(--color-blue-700); }
+.admin-modal button:disabled { opacity: .65; }
+.admin-modal input::placeholder { color: var(--color-neutral-400); }
+.admin-modal input + button.absolute { right: .25rem; }
+.admin-modal input:has(+ button.absolute) { padding-right: 3rem; }
+body:has(.admin-modal[open]) { overflow: hidden; }
+
+.admin-modal button:not([aria-pressed]) { overflow-wrap: normal; }
+.admin-modal button:not([type=submit]):not([aria-pressed]) { flex-shrink: 0; }
+.admin-modal button[aria-pressed] { box-shadow: none; }
+.admin-modal button[type=submit] .lucide-user-plus { display: none; }
+
+.admin-workspace summary {
+  min-height: 44px;
+  padding-block: .75rem;
+  cursor: pointer;
+  color: var(--color-accent-secondary);
+}
+.admin-workspace summary:focus-visible {
+  outline: 2px solid var(--color-accent-secondary);
+  outline-offset: 3px;
+}
+.admin-workspace .admin-record summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto) auto;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 1rem;
+  color: var(--color-text-secondary);
+}
+.admin-record summary::-webkit-details-marker { display: none; }
+.admin-record summary::after {
+  content: "";
+  width: .5rem;
+  height: .5rem;
+  margin-right: .25rem;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+.admin-record[open] summary::after { transform: rotate(225deg); }

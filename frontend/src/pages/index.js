@@ -1,0 +1,11 @@
+export { default as HeroDashboard } from './HeroDashboard';
+export { default as RegisterPage } from './RegisterPage';
+export { default as AuthPage } from './AuthPage';
+export { default as LoginPage } from './LoginPage';
+export { default as SignUpPage } from './SignUpPage';
+export { default as UserDashboard } from './UserDashboard';
+export { default as TeamDashboard } from './TeamDashboard';
+export { default as AdminDashboard } from './AdminDashboard';
+export { default as SuperAdminDashboard } from './SuperAdminDashboard';
+export { default as ResetPasswordPage } from './ResetPasswordPage';
+export { default as NotFoundPage } from './NotFoundPage';

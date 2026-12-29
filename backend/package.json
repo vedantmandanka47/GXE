@@ -1,0 +1,49 @@
+{
+  "name": "hackathon-portal-backend",
+  "version": "1.0.0",
+  "description": "Backend API service for GCET X Exxat Hackathon portal",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
+    "build": "prisma generate",
+    "test": "jest",
+    "migrate:deploy": "prisma migrate deploy",
+    "migrate:status": "prisma migrate status",
+    "db:check": "node src/scripts/check-db-before.js",
+    "sync:auth-users": "node src/scripts/syncAuthUsers.js",
+    "create:superadmin": "node src/scripts/createSuperAdmin.js",
+    "promote:admin": "node src/scripts/promoteAdmin.js"
+  },
+  "keywords": [
+    "hackathon",
+    "nodejs",
+    "express",
+    "prisma",
+    "postgresql"
+  ],
+  "author": "",
+  "license": "ISC",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "@supabase/supabase-js": "^2.116.0",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "jose": "^6.2.12",
+    "jsonwebtoken": "^9.0.3",
+    "jwks-rsa": "^4.1.0",
+    "multer": "^2.4.0",
+    "write-excel-file": "^4.1.24",
+    "zod": "^4.5.4"
+  },
+  "devDependencies": {
+    "jest": "^30.5.1",
+    "nodemon": "^3.1.9",
+    "prisma": "^6.19.3",
+    "supertest": "^7.2.2"
+  }
+}

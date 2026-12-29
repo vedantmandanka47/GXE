@@ -1,0 +1,314 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model AppUser {
+  id              String                 @id @default(uuid())
+  supabaseUserId  String                 @unique
+  email           String                 @unique
+  role            AppRole                @default(USER)
+  status          UserStatus             @default(ACTIVE)
+  name            String?
+  editVersion     Int                    @default(0)
+  pendingEditId   String?
+  emailVerifiedAt DateTime?
+  createdAt       DateTime               @default(now())
+  updatedAt       DateTime               @updatedAt
+
+  selectedTeams        Team[]                    @relation("AdminTeamSelection")
+  rejectedTeams        Team[]                    @relation("AdminTeamRejection")
+  auditLogs            VerificationAuditLog[]
+  evaluatorAssignments TeamEvaluatorAssignment[] @relation("EvaluatorAssignments")
+  createdAssignments   TeamEvaluatorAssignment[] @relation("AdminAssignedEvaluators")
+  evaluations          TeamEvaluation[]          @relation("EvaluatorEvaluations")
+
+  @@map("app_users")
+}
+
+model SystemAuditLog {
+  id          String   @id @default(uuid())
+  actorId     String
+  actorRole   AppRole
+  action      String
+  targetType  String
+  targetId    String
+  metadata    String?
+  createdAt   DateTime @default(now())
+  actorEmail  String?
+  actorName   String?
+  targetEmail String?
+  targetName  String?
+
+  @@map("system_audit_logs")
+}
+
+model Registration {
+  id                  String                 @id @default(uuid())
+  name                String
+  enrollmentNumber    String                 @unique
+  mobileNumber        String                 @unique
+  email               String                 @unique
+  college             String
+  branch              String
+  university          String
+  state               String
+  city                String
+  instituteIdCardPath String                 @map("instituteIdCard")
+  createdAt           DateTime               @default(now())
+  updatedAt           DateTime               @updatedAt
+  supabaseUserId      String                 @unique
+  verificationStatus  VerificationStatus     @default(PENDING)
+  verifiedAt          DateTime?
+  verifiedBy          String?
+  rejectionReason     String?
+  teamMembership      TeamMember?
+  ledTeam             Team?                  @relation("TeamLeader")
+  auditLogs           VerificationAuditLog[]
+
+  @@map("registrations")
+}
+
+model Team {
+  id                 String                 @id @default(uuid())
+  name               String
+  code               String                 @unique
+  leaderId           String                 @unique
+  createdAt          DateTime               @default(now())
+  updatedAt          DateTime               @updatedAt
+  adminSelected      Boolean                @default(false)
+  selectedByAdminId  String?
+  selectedByAdmin    AppUser?               @relation("AdminTeamSelection", fields: [selectedByAdminId], references: [id], onDelete: SetNull)
+  virtualScoresLocked Boolean               @default(false)
+  finalSelected      Boolean                @default(false)
+  superAdminRejected Boolean                @default(false)
+  rejectedByAdminId  String?
+  rejectedByAdmin    AppUser?               @relation("AdminTeamRejection", fields: [rejectedByAdminId], references: [id], onDelete: SetNull)
+  rejectedAt         DateTime?
+  rejectionReason    String?
+  members              TeamMember[]
+  leader               Registration              @relation("TeamLeader", fields: [leaderId], references: [id])
+  submissions          TeamSubmission[]
+  auditLogs            VerificationAuditLog[]
+  evaluatorAssignments TeamEvaluatorAssignment[]
+  evaluations          TeamEvaluation[]
+
+  @@map("teams")
+}
+
+model TeamMember {
+  id             String       @id @default(uuid())
+  teamId         String
+  registrationId String       @unique
+  role           TeamRole     @default(MEMBER)
+  joinedAt       DateTime     @default(now())
+  registration   Registration @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+  team           Team         @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, registrationId])
+  @@map("team_members")
+}
+
+model VerificationAuditLog {
+  id             String             @id @default(uuid())
+  adminUserId    String
+  teamId         String
+  registrationId String
+  action         AuditAction
+  previousStatus VerificationStatus
+  newStatus      VerificationStatus
+  reason         String?
+  createdAt      DateTime           @default(now())
+  adminUser      AppUser            @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+  registration   Registration       @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+  team           Team               @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@map("verification_audit_logs")
+}
+
+model RegistrationDraft {
+  id               String   @id @default(uuid())
+  supabaseUserId   String   @unique
+  name             String?
+  email            String?
+  mobileNumber     String?
+  college          String?
+  branch           String?
+  university       String?
+  state            String?
+  city             String?
+  enrollmentNumber String?
+  idCardPath       String?
+  teamRole         String?
+  teamName         String?
+  teamCode         String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@map("registration_drafts")
+}
+
+model DeletedAccount {
+  id                     String   @id @default(uuid())
+  normalizedEmail        String   @unique
+  email                  String
+  supabaseUserId         String?
+  originalRegistrationId String?
+  deletedBy              String
+  deletedAt              DateTime @default(now())
+  reason                 String?
+
+  @@map("deleted_accounts")
+}
+
+enum TeamRole {
+  LEADER
+  MEMBER
+}
+
+enum AppRole {
+  USER
+  ADMIN
+  SUPER_ADMIN
+  EVALUATOR_L1
+  EVALUATOR_L2
+}
+
+enum EvaluationRound {
+  ROUND_1
+  ROUND_2
+}
+
+enum EvaluationStatus {
+  DRAFT
+  SUBMITTED
+}
+
+enum UserStatus {
+  ACTIVE
+  DISABLED
+}
+
+enum VerificationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum AuditAction {
+  VERIFIED
+  REJECTED
+  OVERRIDE
+}
+
+model SystemConfig {
+  id                              String    @id @default("global")
+  submissionOpen                  Boolean   @default(false)
+  submissionOpenedAt              DateTime?
+  submissionOpenedById            String?
+  problemStatementPdfPath         String?
+  problemStatementPdfUrl          String?
+  problemStatementPdfName         String?
+  problemStatementPdfUploadedAt   DateTime?
+  problemStatementPdfUploadedById String?
+  updatedAt                       DateTime  @updatedAt
+
+  @@map("system_configs")
+}
+
+model RoundProblem {
+  id           String           @id @default(uuid())
+  round        EvaluationRound
+  slot         Int
+  path         String           @unique
+  name         String
+  uploadedAt   DateTime         @default(now())
+  uploadedById String?
+  submissions  TeamSubmission[]
+
+  @@unique([round, slot])
+  @@unique([id, round])
+  @@map("round_problems")
+}
+
+model TeamSubmission {
+  id                 String   @id @default(uuid())
+  teamId             String
+  round              EvaluationRound
+  problemId          String?
+  problem            RoundProblem? @relation(fields: [problemId, round], references: [id, round], onDelete: Restrict, onUpdate: Restrict)
+  problemStatementId String
+  githubUrl          String
+  driveUrl           String
+  submittedAt        DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  submittedById      String
+  team               Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, round])
+  @@index([problemId, round])
+  @@map("team_submissions")
+}
+
+model TeamEvaluatorAssignment {
+  id           String          @id @default(uuid())
+  teamId       String
+  evaluatorId  String
+  round        EvaluationRound
+  assignedById String
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  team         Team            @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  evaluator    AppUser         @relation("EvaluatorAssignments", fields: [evaluatorId], references: [id], onDelete: Cascade)
+  assignedBy   AppUser         @relation("AdminAssignedEvaluators", fields: [assignedById], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, evaluatorId, round])
+  @@index([evaluatorId, round])
+  @@index([teamId, round])
+  @@map("team_evaluator_assignments")
+}
+
+model EvaluationCriteria {
+  round    EvaluationRound @id
+  items    Json
+  revision Int             @default(1)
+  locked   Boolean         @default(false)
+
+  @@map("evaluation_criteria")
+}
+
+model EvaluationPeriod {
+  round    EvaluationRound @id
+  startsAt DateTime        @db.Timestamptz(3)
+  endsAt   DateTime        @db.Timestamptz(3)
+
+  @@map("evaluation_periods")
+}
+
+model TeamEvaluation {
+  id           String           @id @default(uuid())
+  teamId       String
+  evaluatorId  String
+  round        EvaluationRound
+  status       EvaluationStatus @default(DRAFT)
+  totalScore   Float            @default(0)
+  scores       Json             // Criterion-level score map
+  feedback     String?
+  submittedAt  DateTime?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  team         Team             @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  evaluator    AppUser          @relation("EvaluatorEvaluations", fields: [evaluatorId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, evaluatorId, round])
+  @@index([evaluatorId, round])
+  @@index([teamId, round])
+  @@map("team_evaluations")
+}

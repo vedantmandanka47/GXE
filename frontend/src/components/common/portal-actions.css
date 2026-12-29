@@ -1,0 +1,12 @@
+/* Keep the brand accent for decoration and the public site. Only filled
+   portal actions opt into the higher-contrast background. */
+.portal-primary {
+  background-color: #8152ed;
+}
+
+@media (hover: hover) {
+  .portal-primary:enabled:hover,
+  a.portal-primary:hover {
+    background-color: var(--color-violet-600);
+  }
+}
