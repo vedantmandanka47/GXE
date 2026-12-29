@@ -201,7 +201,7 @@ export default function App() {
       <main className="w-full min-h-screen bg-bg-base text-text-primary antialiased selection:bg-accent-primary/30 selection:text-white">
         <AppRoutes />
       </main>
-      <Analytics />
+      {import.meta.env.VITE_VERCEL_ANALYTICS === 'true' && <Analytics />}
     </AuthProvider>
   );
 }

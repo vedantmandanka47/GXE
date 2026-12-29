@@ -157,7 +157,7 @@ export function resolveRouteAccess({
   if (isStaffRole(role)) {
     const staffDestination = role === 'SUPER_ADMIN' ? '/superadmin' : '/admin';
 
-    if (['/login', '/register', '/signup', '/dashboard'].includes(normalizedPath)) {
+    if (['/login', '/register', '/signup'].includes(normalizedPath) || REGISTRATION_GATED_PATHS.includes(normalizedPath)) {
       return { allow: false, redirectTo: staffDestination, waitForAuth: false, reason: 'STAFF_REDIRECT' };
     }
 
