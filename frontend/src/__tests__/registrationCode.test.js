@@ -1,10 +1,34 @@
 import { describe, expect, it, vi } from 'vitest';
-import { requestRegistrationCode } from '../lib/registrationCode';
+import { createClient } from '@supabase/supabase-js';
+import { requestRegistrationCode, EMAIL_CODE_LENGTH, emailCodeDigits } from '../lib/registrationCode';
 
 const email = 'demo@example.test';
 const options = { email, password: 'ExampleOnly7', metadata: { full_name: 'Demo' } };
 
 describe('registration email delivery', () => {
+  it('sends the public key on signup, resend and eight-digit verification', async () => {
+    const calls = [];
+    const { auth } = createClient('https://mock.example.test', 'test-public-key', {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+      global: {
+        fetch: async (url, init) => {
+          calls.push([new URL(url).pathname, new Headers(init.headers).get('apikey'), JSON.parse(init.body).token]);
+          return Response.json({});
+        }
+      }
+    });
+    await requestRegistrationCode(auth, options);
+    await requestRegistrationCode(auth, { ...options, resend: true });
+    const token = emailCodeDigits('01234567');
+    expect(token).toHaveLength(EMAIL_CODE_LENGTH);
+    await auth.verifyOtp({ type: 'email', email, token });
+    expect(calls).toEqual([
+      ['/auth/v1/signup', 'test-public-key', undefined],
+      ['/auth/v1/resend', 'test-public-key', undefined],
+      ['/auth/v1/verify', 'test-public-key', '01234567']
+    ]);
+  });
+
   it('signs up once and resends through the signup verification endpoint', async () => {
     const auth = {
       signUp: vi.fn().mockResolvedValue({ data: { session: null } }),

@@ -1,3 +1,10 @@
+// Match the project's Supabase Auth email OTP setting.
+export const EMAIL_CODE_LENGTH = 8;
+
+export function emailCodeDigits(input) {
+  return input.replace(/\D/g, '').slice(0, EMAIL_CODE_LENGTH);
+}
+
 export async function requestRegistrationCode(auth, { email, password, metadata, resend }) {
   const sendAgain = () => auth.resend({ type: 'signup', email });
   if (resend || !password) return sendAgain();

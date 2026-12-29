@@ -14,7 +14,7 @@ import { GlobalPageBackground, BrandLogo } from '../components/common';
 import { TermsModal, RulesModal } from '../components/modals';
 import { useAuth } from '../context/AuthContext';
 import { supabase, authConfigured } from '../lib/supabase';
-import { requestRegistrationCode } from '../lib/registrationCode';
+import { requestRegistrationCode, EMAIL_CODE_LENGTH, emailCodeDigits } from '../lib/registrationCode';
 import { getApiBaseUrl } from '../lib/api';
 import { shouldShowDashboardExit } from '../lib/routeAccess';
 
@@ -509,12 +509,12 @@ export default function RegisterPage() {
     }
 
     if (!code) {
-      setVerificationError('Please enter the 6-digit verification code.');
+      setVerificationError(`Please enter the ${EMAIL_CODE_LENGTH}-digit verification code.`);
       return;
     }
 
-    if (code.length !== 6) {
-      setVerificationError('Verification code must be exactly 6 digits.');
+    if (code.length !== EMAIL_CODE_LENGTH) {
+      setVerificationError(`Verification code must be exactly ${EMAIL_CODE_LENGTH} digits.`);
       return;
     }
 
@@ -531,7 +531,7 @@ export default function RegisterPage() {
       if (error) {
         const msg = error.message?.toLowerCase() || '';
         if (msg.includes('invalid') || msg.includes('token') || msg.includes('otp') || msg.includes('code')) {
-          setVerificationError('Invalid verification code. Please double-check the 6-digit code and try again.');
+          setVerificationError(`Invalid verification code. Please double-check the ${EMAIL_CODE_LENGTH}-digit code and try again.`);
         } else if (msg.includes('expired')) {
           setVerificationError('Verification code has expired. Please click Resend Code to receive a new code.');
         } else if (msg.includes('rate limit') || msg.includes('too many')) {
@@ -777,7 +777,7 @@ export default function RegisterPage() {
     } else if (stepNumber === 3) {
       // Step 3: Verification (Email OTP)
       if (!isEmailAuthed()) {
-        newErrors.emailVerification = 'Please enter and verify the 6-digit verification code sent to your email before continuing.';
+        newErrors.emailVerification = `Please enter and verify the ${EMAIL_CODE_LENGTH}-digit verification code sent to your email before continuing.`;
       }
       stepFields = [];
     } else if (stepNumber === 4) {
@@ -895,7 +895,7 @@ export default function RegisterPage() {
 
     if (!isEmailAuthed()) {
       setStatus('error');
-      setApiError('Please verify your email address using the 6-digit code before submitting.');
+      setApiError(`Please verify your email address using the ${EMAIL_CODE_LENGTH}-digit code before submitting.`);
       return;
     }
 
@@ -914,7 +914,7 @@ export default function RegisterPage() {
 
       if (!token) {
         setStatus('error');
-        setApiError('Please verify your email address using the 6-digit code before submitting.');
+        setApiError(`Please verify your email address using the ${EMAIL_CODE_LENGTH}-digit code before submitting.`);
         return;
       }
 
@@ -1495,7 +1495,7 @@ export default function RegisterPage() {
                             ) : (
                               <div className="space-y-4">
                                 <p role="status" className="text-sm text-neutral-300">
-                                  Enter the 6-digit code sent to <strong>{formData.email}</strong>.
+                                  Enter the {EMAIL_CODE_LENGTH}-digit code sent to <strong>{formData.email}</strong>.
                                 </p>
                                 <RegistrationField
                                   label="Verification code"
@@ -1503,10 +1503,10 @@ export default function RegisterPage() {
                                   inputMode="numeric"
                                   pattern="[0-9]*"
                                   autoComplete="one-time-code"
-                                  maxLength={6}
+                                  maxLength={EMAIL_CODE_LENGTH}
                                   value={otpInput}
                                   onChange={(e) => {
-                                    setOtpInput(e.target.value.replace(/\D/g, '').slice(0, 6));
+                                    setOtpInput(emailCodeDigits(e.target.value));
                                     setVerificationError('');
                                     setErrors(prev => ({ ...prev, emailVerification: undefined }));
                                   }}
@@ -1516,7 +1516,7 @@ export default function RegisterPage() {
                                 <button
                                   type="button"
                                   onClick={handleVerifyOtp}
-                                  disabled={otpVerifying || otpInput.trim().length !== 6}
+                                  disabled={otpVerifying || otpInput.trim().length !== EMAIL_CODE_LENGTH}
                                   className="w-full py-3.5 rounded-xl portal-primary text-white font-mono text-xs uppercase tracking-wider font-semibold transition-all duration-150 disabled:opacity-50 cursor-pointer shadow-md flex items-center justify-center space-x-2"
                                 >
                                   {otpVerifying ? (
