@@ -4,10 +4,17 @@ const dotenv = require('dotenv');
 // Load environment variables from .env file at backend root if present
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
+// Local/test databases must not be overridden by a pulled Vercel environment.
+const managedUrl = process.env.NODE_ENV === 'production' && process.env.POSTGRES_PRISMA_URL;
+if (managedUrl && process.env.SUPABASE_PROJECT_REF &&
+    new URL(process.env.SUPABASE_URL).hostname !== `${process.env.SUPABASE_PROJECT_REF}.supabase.co`) {
+  throw new Error('Supabase Auth and the database integration must use the same project.');
+}
+
 const env = {
   NODE_ENV: process.env.NODE_ENV || 'development',
   PORT: parseInt(process.env.PORT, 10) || 5000,
-  DATABASE_URL: process.env.DATABASE_URL || '',
+  DATABASE_URL: managedUrl || process.env.DATABASE_URL || '',
   DIRECT_URL: process.env.DIRECT_URL || '',
   JWT_SECRET: process.env.JWT_SECRET || '',
   CLIENT_ORIGIN: process.env.CLIENT_ORIGIN || '',
