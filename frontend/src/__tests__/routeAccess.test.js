@@ -358,6 +358,15 @@ describe('8. staff are never blocked by registration-status lookup failure', () 
     expect(access.redirectTo).toBe('/admin');
   });
 
+  it.each([[ADMIN, '/admin'], [SUPERADMIN, '/superadmin']])(
+    'routes staff without a participant profile to their own console (%s)',
+    (account, destination) => {
+      const access = resolveRouteAccess({ ...account, path: '/dashboard/', registrationStatus: 'not_required' });
+      expect(access).toMatchObject({ allow: false, waitForAuth: false, redirectTo: destination });
+      expect(resolveRouteAccess({ ...account, path: destination }).allow).toBe(true);
+    }
+  );
+
   it('still sends staff away from candidate auth routes', () => {
     const admin = resolveRouteAccess(staffApiError('ADMIN', '/register'));
     expect(admin.redirectTo).toBe('/admin');
